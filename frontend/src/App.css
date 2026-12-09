@@ -7,6 +7,9 @@ body {
   max-width: 960px;
   margin: 0 auto;
   padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
 }
 .tarjeta {
   background: #fff;
@@ -33,3 +36,4 @@ body {
 .error {
   color: #b42318;
 }
+
