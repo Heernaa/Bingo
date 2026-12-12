@@ -40,7 +40,7 @@ function normalizar_validar_usuario(
 function crearUsuario(string $email, string $alias, string $password): array
 {
     // 1. Normalizar y validar el usuario
-    normalizar_validar_usuario();
+    normalizar_validar_usuario($email, $alias, $password);
 
     // 3. Insertar.
     $bbdd = db();
