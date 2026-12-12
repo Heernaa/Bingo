@@ -1,0 +1,80 @@
+import { useState } from "react";
+
+const VACIO = { email: "", alias: "", password: "" };
+
+export default function Registro() {
+  const [datos, setDatos] = useState(VACIO);
+  const [error, setError] = useState(null);
+  const [enviando, setEnviando] = useState(false);
+
+  // Un solo handler para los tres inputs: usa el atributo name como clave.
+  function cambiar(evento) {
+    const { name, value } = evento.target;
+    setDatos((previo) => ({ ...previo, [name]: value }));
+  }
+
+  async function enviar(evento) {
+    evento.preventDefault();
+    setError(null);
+    setEnviando(true);
+
+    // TODO(human): llamar a la API con `datos` y gestionar el resultado.
+    // Éxito (201): limpiar el formulario y/o navegar. Error: setError(...).
+
+    setEnviando(false);
+  }
+
+  return (
+    <main className="contenedor">
+      <form className="tarjeta" onSubmit={enviar}>
+        <h1>Registro</h1>
+
+        <label>
+          Email
+          <input
+            type="email"
+            name="email"
+            value={datos.email}
+            onChange={cambiar}
+            maxLength={254}
+            autoComplete="email"
+            required
+          />
+        </label>
+
+        <label>
+          Alias
+          <input
+            type="text"
+            name="alias"
+            value={datos.alias}
+            onChange={cambiar}
+            maxLength={30}
+            autoComplete="nickname"
+            required
+          />
+        </label>
+
+        <label>
+          Contraseña
+          <input
+            type="password"
+            name="password"
+            value={datos.password}
+            onChange={cambiar}
+            minLength={8}
+            maxLength={72}
+            autoComplete="new-password"
+            required
+          />
+        </label>
+
+        {error && <p className="error">{error}</p>}
+
+        <button type="submit" disabled={enviando}>
+          {enviando ? "Enviando…" : "Crear cuenta"}
+        </button>
+      </form>
+    </main>
+  );
+}
