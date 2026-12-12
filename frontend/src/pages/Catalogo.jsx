@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { api } from "../lib/api";
-import Carton from "./components/Carton.jsx";
-import SelectorEmocion from "./components/SelectorEmocion.jsx";
+import Carton from "../components/Carton.jsx";
+import SelectorEmocion from "../components/SelectorEmocion.jsx";
 
 export default function Catalogo() {
   const [canciones, setCanciones] = useState([]);
