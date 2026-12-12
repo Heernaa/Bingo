@@ -35,23 +35,28 @@ function normalizar_validar_usuario(
             "La contraseña debe tener entre 8 y 72 caracteres",
         );
     }
+    return [
+        'email' => $email,
+        'alias' => $alias,
+        'password' => $password
+    ];
 }
 
-function crearUsuario(string $email, string $alias, string $password): array
+function crear_usuario(string $email, string $alias, string $password): array
 {
     // 1. Normalizar y validar el usuario
-    normalizar_validar_usuario($email, $alias, $password);
+    $usuario = normalizar_validar_usuario($email, $alias, $password);
 
-    // 3. Insertar.
+    // 2. Insertar.
     $bbdd = db();
     $sql =
         "INSERT INTO usuarios (email, alias, password_hash) VALUES (:email, :alias, :password_hash)";
     $stmt = $bbdd->prepare($sql);
     try {
         $stmt->execute([
-            "email" => $email,
-            "alias" => $alias,
-            "password_hash" => password_hash($password, PASSWORD_DEFAULT),
+            "email" => $usuario['email'],
+            "alias" => $usuario['alias'],
+            "password_hash" => password_hash($usuario['password'], PASSWORD_DEFAULT),
         ]);
     } catch (PDOException $e) {
         // 1062 = clave UNIQUE duplicada (uq_usuarios_email).
@@ -68,7 +73,7 @@ function crearUsuario(string $email, string $alias, string $password): array
     // Lista blanca: nunca devolver password_hash.
     return [
         "id" => (int) $bbdd->lastInsertId(),
-        "email" => $email,
-        "alias" => $alias,
+        "email" => $usuario['email'],
+        "alias" => $usuario['alias'],
     ];
 }
