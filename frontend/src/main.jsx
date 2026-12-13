@@ -3,11 +3,14 @@ import { createRoot } from "react-dom/client";
 import "./App.css";
 import App from "./App.jsx";
 import { BrowserRouter } from "react-router";
+import { SesionProvider } from "./lib/sesion.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <SesionProvider>
+        <App />
+      </SesionProvider>
     </BrowserRouter>
   </StrictMode>,
 );
