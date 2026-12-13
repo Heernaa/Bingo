@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { postJson } from "../lib/api";
 import { useNavigate } from "react-router";
+import { useSesion } from "../lib/sesion.jsx";
 
 const VACIO = { email: "", password: "" };
 
 export default function Login() {
   const navigate = useNavigate();
+  const { csrf, setUsuario } = useSesion();
   const [datos, setDatos] = useState(VACIO);
   const [error, setError] = useState(null);
   const [enviando, setEnviando] = useState(false);
@@ -21,9 +23,10 @@ export default function Login() {
     setError(null);
     setEnviando(true);
     try {
-      const usuario = await postJson("/api/login.php", datos);
+      // El csrf viaja en la cabecera X-CSRF-Token (lo pone postJson).
+      const usuario = await postJson("/api/login.php", datos, csrf);
+      setUsuario(usuario); // toda la app sabe ya quién está conectado
       setDatos(VACIO);
-      console.log(usuario);
       navigate("/");
     } catch (e) {
       setError(e.message);
