@@ -2,11 +2,15 @@ import { useState, useEffect } from "react";
 import { api } from "../lib/api";
 import Carton from "../components/Carton.jsx";
 import SelectorEmocion from "../components/SelectorEmocion.jsx";
+import { useSesion } from "../lib/sesion.jsx";
 
 export default function Catalogo() {
   const [canciones, setCanciones] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
+
+  const { cerrarSesion } = useSesion();
+
   useEffect(() => {
     let vigente = true;
     api("/api/catalogo.php")
@@ -34,6 +38,12 @@ export default function Catalogo() {
         </p>
       )}
       {!cargando && !error && <Carton canciones={canciones.slice(0, 9)} />}
+      <p>
+        Cerrar sesión{" "}
+        <button type="button" onClick={cerrarSesion}>
+          Cerrar sesión
+        </button>
+      </p>
     </main>
   );
 }
