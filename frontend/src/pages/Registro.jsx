@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { postJson } from "../lib/api";
 import { useNavigate } from "react-router";
+import { useSesion } from "../lib/sesion.jsx";
 
 const VACIO = { email: "", alias: "", password: "" };
 
 export default function Registro() {
   const navigate = useNavigate();
+  const { csrf } = useSesion();
   const [datos, setDatos] = useState(VACIO);
   const [error, setError] = useState(null);
   const [enviando, setEnviando] = useState(false);
@@ -21,7 +23,8 @@ export default function Registro() {
     setError(null);
     setEnviando(true);
     try {
-      const usuario = await postJson("/api/usuario.php", datos);
+      // El csrf viaja en la cabecera X-CSRF-Token (lo pone postJson).
+      const usuario = await postJson("/api/usuario.php", datos, csrf);
       setDatos(VACIO);
       console.log(usuario);
       navigate("/login");
