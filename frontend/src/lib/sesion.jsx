@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { api } from "./api";
+import { api, postJson } from "./api";
 
 const SesionContext = createContext(null);
 
@@ -8,6 +8,14 @@ export function SesionProvider({ children }) {
   const [csrf, setCsrf] = useState(null);
   const [usuario, setUsuario] = useState(null);
   const [cargando, setCargando] = useState(true);
+
+  async function cerrarSesion() {
+    await postJson("/api/logout.php", {}, csrf);
+    // La sesión vieja ya no existe: pedimos un token nuevo para poder volver a entrar.
+    const datos = await api("/api/sesion.php");
+    setCsrf(datos.csrf);
+    setUsuario(null);
+  }
 
   useEffect(() => {
     let vigente = true;
@@ -27,7 +35,7 @@ export function SesionProvider({ children }) {
   }, []);
 
   return (
-    <SesionContext value={{ csrf, usuario, setUsuario, cargando }}>
+    <SesionContext value={{ csrf, usuario, setUsuario, cargando, cerrarSesion }}>
       {children}
     </SesionContext>
   );
