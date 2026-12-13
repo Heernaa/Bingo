@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { postJson } from "../lib/api";
+import { useNavigate } from "react-router";
 
 const VACIO = { email: "", password: "" };
 
 export default function Login() {
+  const navigate = useNavigate();
   const [datos, setDatos] = useState(VACIO);
   const [error, setError] = useState(null);
   const [enviando, setEnviando] = useState(false);
@@ -18,11 +20,11 @@ export default function Login() {
     evento.preventDefault();
     setError(null);
     setEnviando(true);
-
     try {
       const usuario = await postJson("/api/login.php", datos);
       setDatos(VACIO);
       console.log(usuario);
+      navigate("/");
     } catch (e) {
       setError(e.message);
       // Se mantiene el email; solo se borra la contraseña.

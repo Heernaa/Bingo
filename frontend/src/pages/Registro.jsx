@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { postJson } from "../lib/api";
+import { useNavigate } from "react-router";
 
 const VACIO = { email: "", alias: "", password: "" };
 
 export default function Registro() {
+  const navigate = useNavigate();
   const [datos, setDatos] = useState(VACIO);
   const [error, setError] = useState(null);
   const [enviando, setEnviando] = useState(false);
@@ -18,11 +20,11 @@ export default function Registro() {
     evento.preventDefault();
     setError(null);
     setEnviando(true);
-
     try {
       const usuario = await postJson("/api/usuario.php", datos);
       setDatos(VACIO);
       console.log(usuario);
+      navigate("/login");
     } catch (e) {
       setError(e.message);
     } finally {
