@@ -3,22 +3,61 @@ declare(strict_types=1);
 
 require_once __DIR__ . "/db.php";
 
-function normalizar_validar_usuario(
-    string $email,
-    string $alias,
-    string $password,
-): array {
-    // 1. Normalizar antes de validar.
+function normalizar_validar_email(string $email): string
+{
     $email = mb_strtolower(trim($email));
-    $alias = trim($alias);
-
-    // 2. Validar: una guard clause por campo, cada una con su código.
     if (
         strlen($email) > 254 ||
         filter_var($email, FILTER_VALIDATE_EMAIL) === false
     ) {
         throw new ErrorApi(422, "invalid_email", "Email no válido");
     }
+    return $email;
+}
+
+function verificar_credenciales(string $email, string $password): array
+{
+    // 1. Normalizar y validar el email.
+    $email = normalizar_validar_email($email);
+
+    // 2. Buscar el usuario, esta vez con el hash para poder verificarlo.
+    $sql =
+        "SELECT id, email, alias, password_hash FROM usuarios WHERE email = :email";
+    $stmt = db()->prepare($sql);
+    $stmt->execute(["email" => $email]);
+    $usuario = $stmt->fetch();
+
+    // 3. Misma respuesta si no existe o si la contraseña falla:
+    // así no se revela qué emails están registrados.
+    if (
+        $usuario === false ||
+        !password_verify($password, $usuario["password_hash"])
+    ) {
+        throw new ErrorApi(
+            401,
+            "invalid_credentials",
+            "Email o contraseña incorrectos",
+        );
+    }
+
+    // Lista blanca: nunca devolver password_hash.
+    return [
+        "id" => (int) $usuario["id"],
+        "email" => $usuario["email"],
+        "alias" => $usuario["alias"],
+    ];
+}
+
+function normalizar_validar_usuario(
+    string $email,
+    string $alias,
+    string $password,
+): array {
+    // 1. Normalizar antes de validar.
+    $email = normalizar_validar_email($email);
+    $alias = trim($alias);
+
+    // 2. Validar: una guard clause por campo, cada una con su código.
     $aliasLength = mb_strlen($alias); // caracteres, como VARCHAR(30)
     if ($aliasLength < 1 || $aliasLength > 30) {
         throw new ErrorApi(
