@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { postJson } from "../lib/api";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useSesion } from "../lib/sesion.jsx";
 
 const VACIO = { email: "", alias: "", password: "" };
@@ -86,6 +86,7 @@ export default function Registro() {
           {enviando ? "Enviando…" : "Crear cuenta"}
         </button>
       </form>
+      <p>¿Ya tienes una cuenta? <Link to="/login">Inicia sesión</Link></p>
     </main>
   );
 }
