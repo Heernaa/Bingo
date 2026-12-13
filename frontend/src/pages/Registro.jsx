@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { postJson } from "../lib/api";
 
 const VACIO = { email: "", alias: "", password: "" };
 
@@ -18,10 +19,15 @@ export default function Registro() {
     setError(null);
     setEnviando(true);
 
-    // TODO(human): llamar a la API con `datos` y gestionar el resultado.
-    // Éxito (201): limpiar el formulario y/o navegar. Error: setError(...).
-
-    setEnviando(false);
+    try {
+      const usuario = await postJson("/api/usuario.php", datos);
+      setDatos(VACIO);
+      console.log(usuario);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setEnviando(false);
+    }
   }
 
   return (
