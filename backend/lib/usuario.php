@@ -48,6 +48,26 @@ function verificar_credenciales(string $email, string $password): array
     ];
 }
 
+function buscar_usuario_por_id(int $id): ?array
+{
+    $sql = "SELECT id, email, alias FROM usuarios WHERE id = :id";
+    $stmt = db()->prepare($sql);
+    $stmt->execute(["id" => $id]);
+    $usuario = $stmt->fetch();
+
+    // Sin usuario no es un error: devolvemos null y decide quien llama.
+    if ($usuario === false) {
+        return null;
+    }
+
+    // Lista blanca: nunca devolver password_hash.
+    return [
+        "id" => (int) $usuario["id"],
+        "email" => $usuario["email"],
+        "alias" => $usuario["alias"],
+    ];
+}
+
 function normalizar_validar_usuario(
     string $email,
     string $alias,
