@@ -17,6 +17,17 @@ const EMOCIONES = [
     'ternura' => ['Ternura', '#D4829C'],
     'sorpresa' => ['Sorpresa', '#2E9EB2'],
 ];
+/**
+ * slug => [nombre visible, emociones que agrupa]
+ * Agrupadas por valencia y activación (modelo circumplejo de Russell).
+ * Una emoción solo con 4-5 canciones no llena un cartón; una familia (~18) sí.
+ * Cada emoción de EMOCIONES debe estar exactamente en una familia.
+ */
+const FAMILIAS = [
+    'vitales' => ['Vitales', ['alegria', 'euforia', 'energia', 'sorpresa']],
+    'serenas' => ['Serenas', ['calma', 'esperanza', 'ternura', 'nostalgia']],
+    'intensas' => ['Intensas', ['tristeza', 'melancolia', 'rabia', 'tension']],
+];
 const TEMAS = [
     'videojuegos' => 'Videojuegos',
     'cine' => 'Cine y series',
@@ -34,4 +45,15 @@ function es_emocion_valida(mixed $valor): bool
 function es_tema_valido(mixed $valor): bool
 {
     return is_string($valor) && array_key_exists($valor, TEMAS);
+}
+
+function es_familia_valida(mixed $valor): bool
+{
+    return is_string($valor) && array_key_exists($valor, FAMILIAS);
+}
+
+/** Slugs de emoción de una familia ya validada con es_familia_valida(). */
+function emociones_de_familia(string $familia): array
+{
+    return FAMILIAS[$familia][1];
 }
