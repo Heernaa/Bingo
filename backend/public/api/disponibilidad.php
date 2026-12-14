@@ -5,13 +5,13 @@ declare(strict_types=1);
 require __DIR__ . '/../../lib/bootstrap.php';
 ejecutar_api(function (): void {
     exigir_metodo('POST');
-    $entrada = leer_json(); // {"emotion":"calma","themes":["cine"]}
-    $emocion = $entrada['emotion'] ?? null;
-    if (!es_emocion_valida($emocion)) {
+    $entrada = leer_json(); // {"family":"serenas","themes":["cine"]}
+    $familia = $entrada['family'] ?? null;
+    if (!es_familia_valida($familia)) {
         throw new ErrorApi(
             422,
-            'invalid_emotion',
-            'Emoción no permitida'
+            'invalid_family',
+            'Familia de emociones no permitida'
         );
     }
     $temas = $entrada['themes'] ?? [];
@@ -32,7 +32,8 @@ ejecutar_api(function (): void {
         }
     }
     responder_json([
-        'emotion' => $emocion,
+        'family' => $familia,
+        'emotions' => emociones_de_familia($familia),
         'themes' => array_values(array_unique($temas)),
     ]);
 });

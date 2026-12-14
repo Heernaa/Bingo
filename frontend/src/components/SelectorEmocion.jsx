@@ -1,9 +1,14 @@
 import { useState } from "react";
 import { postJson } from "../lib/api.js";
-import { EMOCIONES, TEMAS } from "../lib/emociones.js";
+import { EMOCIONES, FAMILIAS, TEMAS } from "../lib/emociones.js";
+
+/** "calma" -> "Calma", para listar las emociones de cada familia. */
+function nombreEmocion(slug) {
+  return EMOCIONES.find((e) => e.slug === slug)?.nombre ?? slug;
+}
 
 export default function SelectorEmocion() {
-  const [emotion, setEmotion] = useState("calma");
+  const [family, setFamily] = useState("serenas");
   const [temas, setTemas] = useState([]);
   const [mensaje, setMensaje] = useState("");
 
@@ -19,10 +24,10 @@ export default function SelectorEmocion() {
     evento.preventDefault(); // sin recargar la página
     try {
       const datos = await postJson("/api/disponibilidad.php", {
-        emotion,
+        family,
         themes: temas,
       });
-      setMensaje(`PHP acepta «${datos.emotion}»`);
+      setMensaje(`PHP acepta «${datos.family}»: ${datos.emotions.join(", ")}`);
     } catch (e) {
       setMensaje(`Error ${e.status}: ${e.message}`);
     }
@@ -30,18 +35,19 @@ export default function SelectorEmocion() {
 
   return (
     <form className="tarjeta" onSubmit={enviar}>
-      <label htmlFor="emotion">Emoción</label>
+      <label htmlFor="family">Familia de emociones</label>
       <select
-        id="emotion"
-        value={emotion}
-        onChange={(e) => setEmotion(e.target.value)}
+        id="family"
+        value={family}
+        onChange={(e) => setFamily(e.target.value)}
       >
-        {EMOCIONES.map((e) => (
-          <option key={e.slug} value={e.slug}>
-            {e.nombre}
+        {FAMILIAS.map((f) => (
+          <option key={f.slug} value={f.slug}>
+            {f.nombre} ({f.emociones.map(nombreEmocion).join(", ")})
           </option>
         ))}
-        <option value="feliz">Feliz (provoca un 422)</option>
+        {/* Una emoción suelta ya no es una familia: PHP la rechaza. */}
+        <option value="calma">Calma (provoca un 422)</option>
       </select>
       <fieldset>
         <legend>Temas</legend>
