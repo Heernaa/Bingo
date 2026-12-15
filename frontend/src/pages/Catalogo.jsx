@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router";
 import { api } from "../lib/api";
 import Carton from "../components/Carton.jsx";
 import SelectorEmocion from "../components/SelectorEmocion.jsx";
@@ -30,6 +31,9 @@ export default function Catalogo() {
   return (
     <main className="contenedor">
       <h1>Bingo musical</h1>
+      <p>
+        <Link to="/partida">Jugar una partida</Link>
+      </p>
       <SelectorEmocion className="selector" />
       {cargando && <p role="status">Cargando canciones…</p>}
       {error && (

@@ -1,0 +1,162 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router";
+import { api, postJson } from "../lib/api";
+import { useSesion } from "../lib/sesion.jsx";
+import { FAMILIAS } from "../lib/emociones.js";
+import Carton from "../components/Carton.jsx";
+
+export default function Partida() {
+  const { csrf, setUsuario } = useSesion();
+  const [partida, setPartida] = useState(null); // lo que devuelve vista_partida()
+  const [familia, setFamilia] = useState("serenas");
+  const [cargando, setCargando] = useState(true);
+  const [ocupado, setOcupado] = useState(false);
+  const [mensaje, setMensaje] = useState(null);
+  const [error, setError] = useState(null);
+
+  // Al entrar: si hay una partida en la sesión, se retoma.
+  useEffect(() => {
+    let vigente = true;
+    api("/api/partida.php")
+      .then((datos) => {
+        if (vigente) setPartida(datos);
+      })
+      .catch((e) => {
+        if (vigente) setError(e.message);
+      })
+      .finally(() => {
+        if (vigente) setCargando(false);
+      });
+    return () => {
+      vigente = false;
+    };
+  }, []);
+
+  /** Llama a un endpoint de juego; el servidor decide y devuelve el estado. */
+  async function accion(ruta, cuerpo) {
+    setError(null);
+    setMensaje(null);
+    setOcupado(true);
+    try {
+      return await postJson(ruta, cuerpo, csrf);
+    } catch (e) {
+      // Sesión caducada: RutaPrivada redirige al login.
+      if (e.status === 401) setUsuario(null);
+      setError(e.message);
+      return null;
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  async function empezar(evento) {
+    evento.preventDefault();
+    const datos = await accion("/api/partida.php", { family: familia });
+    if (datos) setPartida(datos);
+  }
+
+  async function sacar() {
+    const datos = await accion("/api/bombo.php", {});
+    if (datos) setPartida(datos.partida);
+  }
+
+  async function cantar(tipo) {
+    const datos = await accion("/api/cantar.php", { tipo });
+    if (!datos) return;
+    setPartida(datos.partida);
+    setMensaje(tipo === "bingo" ? "¡Bingo! Has ganado la partida." : "¡Línea correcta!");
+  }
+
+  if (cargando) return <p role="status">Cargando partida…</p>;
+
+  const jugando = partida?.estado === "jugando";
+  const ultima = partida?.salidas.at(-1);
+
+  return (
+    <main className="contenedor">
+      <h1>Bingo musical</h1>
+      <p>
+        <Link to="/">Volver al catálogo</Link>
+      </p>
+
+      {error && (
+        <p className="aviso error" role="alert">
+          {error}
+        </p>
+      )}
+      {mensaje && (
+        <p className="aviso" role="status">
+          {mensaje}
+        </p>
+      )}
+
+      {!jugando && (
+        <form className="tarjeta" onSubmit={empezar}>
+          {partida && <p>Partida terminada. ¿Otra?</p>}
+          <label htmlFor="familia">Familia de emociones</label>{" "}
+          <select
+            id="familia"
+            value={familia}
+            onChange={(e) => setFamilia(e.target.value)}
+          >
+            {FAMILIAS.map((f) => (
+              <option key={f.slug} value={f.slug}>
+                {f.nombre}
+              </option>
+            ))}
+          </select>{" "}
+          <button type="submit" disabled={ocupado}>
+            Empezar partida
+          </button>
+        </form>
+      )}
+
+      {partida && (
+        <>
+          <section className="tarjeta">
+            {ultima ? (
+              <p>
+                Ha salido: <strong>{ultima.title}</strong> — {ultima.artist}
+              </p>
+            ) : (
+              <p>Todavía no ha salido ninguna canción.</p>
+            )}
+            <p>Quedan {partida.restantes} canciones en el bombo.</p>
+            {jugando && (
+              <div className="acciones">
+                <button
+                  type="button"
+                  onClick={sacar}
+                  disabled={ocupado || partida.restantes === 0}
+                >
+                  Sacar canción
+                </button>
+                <button type="button" onClick={() => cantar("linea")} disabled={ocupado}>
+                  ¡Línea!
+                </button>
+                <button type="button" onClick={() => cantar("bingo")} disabled={ocupado}>
+                  ¡Bingo!
+                </button>
+              </div>
+            )}
+          </section>
+
+          <Carton canciones={partida.carton} salidas={partida.salidas} />
+
+          {partida.salidas.length > 0 && (
+            <section className="tarjeta">
+              <h2>Canciones que han salido</h2>
+              <ol>
+                {partida.salidas.map((c) => (
+                  <li key={c.id}>
+                    {c.title} — {c.artist}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+        </>
+      )}
+    </main>
+  );
+}
