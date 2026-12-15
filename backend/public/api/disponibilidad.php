@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../../lib/bootstrap.php';
+require __DIR__ . '/../../lib/sesion.php';
 ejecutar_api(function (): void {
     exigir_metodo('POST');
+    exigir_sesion(); // 401 si no hay usuario conectado
     $entrada = leer_json(); // {"family":"serenas","themes":["cine"]}
     $familia = $entrada['family'] ?? null;
     if (!es_familia_valida($familia)) {
