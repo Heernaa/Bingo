@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <g fill="#ffb629">
+    <path id="petalos" d="M50 50C-16-16 116-16 50 50C116 116-16 116 50 50"/>
+    <use href="#petalos" transform="rotate(45 50 50)"/>
+    <use href="#petalos" transform="rotate(90 50 50)"/>
+    <use href="#petalos" transform="rotate(135 50 50)"/>
+    <circle cx="50" cy="50" r="31"/>
+  </g>
+  <g fill="#163a32" transform="rotate(-12 50 50)">
+    <ellipse cx="40" cy="43" rx="4" ry="8"/>
+    <ellipse cx="60" cy="43" rx="4" ry="8"/>
+    <path d="M32 58Q50 81 68 58" stroke="#163a32" fill="none" stroke-width="5" stroke-linecap="round"/>
+  </g>
+</svg>

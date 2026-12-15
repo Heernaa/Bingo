@@ -38,7 +38,8 @@ export default function Login() {
   }
 
   return (
-    <main className="contenedor">
+    <main className="contenedor acceso">
+      <div className="marca">Bingo musical</div>
       <form className="tarjeta" onSubmit={enviar}>
         <h1>Iniciar sesión</h1>
 

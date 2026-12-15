@@ -74,10 +74,10 @@ export default function Partida() {
 
   return (
     <main className="contenedor">
-      <h1>Bingo musical</h1>
-      <p>
+      <header>
+        <h1 className="marca">Bingo musical</h1>
         <Link to="/">Volver al catálogo</Link>
-      </p>
+      </header>
 
       {error && (
         <p className="aviso error" role="alert">
