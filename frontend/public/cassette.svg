@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 384" fill="#121224">
+  <defs>
+    <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.25"/>
+    </pattern>
+    <pattern id="stripes" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <rect width="6" height="12"/>
+    </pattern>
+    <g id="bolt">
+      <circle r="9" stroke="#121224" stroke-width="2" fill="#d2ff3f"/>
+      <path d="M-5-3l10 6M-3 5l6-10" stroke="#121224" stroke-width="2.5"/>
+    </g>
+    <g id="reel">
+      <circle r="44" fill="#fdfcf3"/>
+      <circle r="35"/>
+      <circle r="29" fill="#d2ff3f"/>
+      <circle r="24" fill="#2633cd"/>
+      <circle r="22" fill="none" stroke="#d2ff3f" stroke-width="12" stroke-dasharray="7 16.04"/>
+    </g>
+  </defs>
+  <rect x="4" y="15" width="592" height="365" rx="22" stroke="#121224" stroke-width="7"/>
+  <rect x="4" y="4" width="592" height="365" rx="22" fill="#d2ff3f" stroke="#121224" stroke-width="7"/>
+  <rect x="14" y="15" width="572" height="344" rx="16" fill="url(#dots)"/>
+  <rect x="34" y="30" width="532" height="251" rx="14" fill="#fdfcf3" stroke="#121224" stroke-width="5"/>
+  <path d="M36 144h528v102H36z" fill="#ff65ae"/>
+  <path d="M36 144h528v102H36z" fill="url(#stripes)"/>
+  <rect x="108" y="140" width="384" height="110" rx="55"/>
+  <use href="#reel" x="165" y="195"/>
+  <use href="#reel" x="435" y="195"/>
+  <rect x="228" y="164" width="144" height="62" rx="5" fill="#fdfcf3"/>
+  <path d="M231 166h38q10 29 0 58h-38zm138 0h-30q-9 29 0 58h30" fill="#ff65ae"/>
+  <path d="M236 195h128" stroke="#121224" stroke-width="9" stroke-dasharray="2 7"/>
+  <path d="M300 180v30M54 263h492" stroke="#121224" stroke-width="3"/>
+  <path d="M90 369l22-65h376l22 65z" fill="#d2ff3f" stroke="#121224" stroke-width="5"/>
+  <path d="M218 320h164v35H218z" fill="url(#stripes)"/>
+  <circle cx="141" cy="341" r="13"/>
+  <circle cx="459" cy="341" r="13"/>
+  <rect x="174" y="321" width="20" height="20" rx="4"/>
+  <rect x="406" y="321" width="20" height="20" rx="4"/>
+  <use href="#bolt" x="23" y="23"/>
+  <use href="#bolt" x="577" y="23"/>
+  <use href="#bolt" x="23" y="346"/>
+  <use href="#bolt" x="577" y="346"/>
+  <use href="#bolt" x="300" y="292"/>
+</svg>

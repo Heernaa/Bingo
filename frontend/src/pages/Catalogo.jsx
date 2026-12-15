@@ -30,10 +30,10 @@ export default function Catalogo() {
   }, []);
   return (
     <main className="contenedor">
-      <h1>Bingo musical</h1>
-      <p>
+      <header>
+        <h1 className="marca">Bingo musical</h1>
         <Link to="/partida">Jugar una partida</Link>
-      </p>
+      </header>
       <SelectorEmocion className="selector" />
       {cargando && <p role="status">Cargando canciones…</p>}
       {error && (
@@ -42,8 +42,7 @@ export default function Catalogo() {
         </p>
       )}
       {!cargando && !error && <Carton canciones={canciones.slice(0, 9)} />}
-      <p>
-        Cerrar sesión{" "}
+      <p className="salir">
         <button type="button" onClick={cerrarSesion}>
           Cerrar sesión
         </button>
