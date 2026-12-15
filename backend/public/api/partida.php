@@ -6,6 +6,14 @@ require __DIR__ . "/../../lib/bootstrap.php";
 require __DIR__ . "/../../lib/sesion.php";
 
 ejecutar_api(function (): void {
+    // GET: partida en curso (o null), para retomarla al recargar la página.
+    if ($_SERVER["REQUEST_METHOD"] === "GET") {
+        exigir_sesion();
+        $partida = $_SESSION["partida"] ?? null;
+        responder_json($partida === null ? null : vista_partida($partida));
+    }
+
+    // POST: crear una partida nueva.
     exigir_metodo("POST");
 
     if (!csrfValidoEnCabecera()) {
@@ -55,16 +63,6 @@ ejecutar_api(function (): void {
         "estado" => "jugando",
     ];
 
-    // Al front solo le llega el cartón con los datos de cada canción, nunca el bombo.
-    responder_json(
-        [
-            "family" => $familia,
-            "carton" => array_map(
-                fn(int $id): array => $cancionesPartida[$id],
-                $carton,
-            ),
-            "restantes" => count($bombo),
-        ],
-        201,
-    );
+    // Misma forma que el GET: el front siempre recibe la partida igual.
+    responder_json(vista_partida($_SESSION["partida"]), 201);
 });

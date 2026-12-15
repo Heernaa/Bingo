@@ -60,3 +60,20 @@ function sacar_cancion(array $bombo): array
     }
     return ["id" => $bombo[0], "bombo" => array_slice($bombo, 1)];
 }
+
+/**
+ * Lo que el front puede ver de una partida: ids traducidos a canciones
+ * y nunca el bombo (solo cuántas canciones quedan).
+ */
+function vista_partida(array $partida): array
+{
+    $cancion = fn(int $id): array => $partida["canciones"][$id];
+    return [
+        "family" => $partida["familia"],
+        "carton" => array_map($cancion, $partida["carton"]),
+        "salidas" => array_map($cancion, $partida["salidas"]), // en orden de salida
+        "restantes" => count($partida["bombo"]),
+        "lineas_cantadas" => $partida["lineas_cantadas"],
+        "estado" => $partida["estado"],
+    ];
+}
