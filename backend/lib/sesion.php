@@ -39,3 +39,16 @@ function csrfValidoEnCabecera(): bool
         is_string($_SESSION["csrf"]) &&
         hash_equals($_SESSION["csrf"], $recibido);
 }
+
+function exigir_sesion(): int
+{
+    $id = $_SESSION["usuario_id"] ?? null;
+    if (!is_int($id)) {
+        throw new ErrorApi(
+            401,
+            "not_authenticated",
+            "Tienes que iniciar sesión",
+        );
+    }
+    return $id;
+}
