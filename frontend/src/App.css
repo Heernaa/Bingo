@@ -1,51 +1,214 @@
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
-  background: #f4f5f9;
+@font-face {
+  font-family: Figtree;
+  src: url("/fonts/figtree/latin.woff2");
+  font-weight: 300 900;
+  font-display: swap;
 }
-.contenedor {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-.tarjeta {
-  background: #fff;
-  border-radius: 14px;
-  padding: 1.25rem;
-}
-.carton {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.6rem;
-}
-.casilla {
-  display: flex;
-  flex-direction: column;
-  padding: 0.9rem;
-  background: #fff;
-  border-radius: 12px;
-}
-.chip {
-  display: inline-flex;
-  gap: 0.35rem;
-  margin-right: 0.75rem;
-}
-.error {
-  color: #b42318;
+@font-face {
+  font-family: Sora;
+  src: url("/fonts/sora/latin.woff2");
+  font-weight: 100 800;
+  font-display: swap;
 }
 
-.casilla.marcada {
-  background: #d1f2dc;
-  outline: 2px solid #2f9e5b;
+:root {
+  color-scheme: dark;
+  --paper: #111;
+  --surface: #1c1c1c;
+  --ink: #f2f2f2;
+  --muted: #bbb6b2;
+  --line: #393633;
+  --edge: #857970;
+  --accent: #edbc93;
+  --contrast: #19130f;
+  --marked: #243f34;
+  --success: #96e5bf;
+  --error: #ffaba2;
+  --display: Sora, system-ui, sans-serif;
+  --radius: 16px;
+  font: 1.0625rem/1.45 Figtree, system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  accent-color: var(--accent);
 }
-.acciones {
+* { box-sizing: border-box; }
+body, p, h1, h2, ol { margin: 0; }
+h1, h2, .marca {
+  font: 500 1.35rem/1.18 var(--display);
+  letter-spacing: -.035em;
+}
+h1, .marca { font-size: clamp(1.65rem, 4vw, 2.45rem); }
+.contenedor {
+  width: min(94%, 58rem);
+  margin: auto;
+  padding: clamp(1.25rem, 4vw, 3rem) 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.15rem;
+  overflow-wrap: anywhere;
+}
+header, .marca, .acciones, .chip {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
+  align-items: center;
+  gap: .65rem;
 }
-.aviso {
-  margin: 0;
+header, .acciones { flex-wrap: wrap; }
+header { justify-content: space-between; padding-bottom: .65rem; }
+.marca::before {
+  content: "";
+  width: 1.25em;
+  aspect-ratio: 1;
+  background: url("/musica.svg") center/contain no-repeat;
+}
+.tarjeta, .casilla {
+  padding: clamp(1rem, 3vw, 1.6rem);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  display: grid;
+  gap: .85rem;
+}
+.tarjeta { grid-template-columns: minmax(0, 1fr); }
+label, legend { font-weight: 650; }
+fieldset, legend { padding: 0; margin: 0; border: 0; min-width: 0; }
+legend { margin-bottom: .35rem; }
+.chip {
+  display: inline-flex;
+  min-height: 44px;
+  gap: .4rem;
+  margin-right: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.chip:has(:checked), .chip:hover { color: var(--accent); }
+input[type="checkbox"] { margin: 0; width: 1.1rem; height: 1.1rem; cursor: pointer; }
+input, select, button { font: inherit; color: inherit; }
+input:not([type="checkbox"]), select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: .7rem;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  text-overflow: ellipsis;
+}
+label input { margin-top: .4rem; }
+select { cursor: pointer; }
+a { color: var(--accent); text-underline-offset: .22em; font-weight: 650; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+button, header a {
+  display: inline-grid;
+  place-items: center;
+  min-height: 48px;
+  padding: .65rem 1.2rem;
+  border-radius: 10px;
+  background: var(--accent);
+  border: 1px solid transparent;
+  color: var(--contrast);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: translate .16s, filter .16s, background-color .16s;
+}
+.salir button, .acciones button + button, header a[href="/"] {
+  color: var(--ink);
+  border-color: var(--edge);
+  background: var(--surface);
+}
+button:enabled:hover, header a:hover { translate: 0 -2px; filter: brightness(1.13); }
+button:enabled:active, header a:active { translate: 0 1px; }
+button:disabled { opacity: .6; cursor: not-allowed; }
+.salir { text-align: right; }
+.tarjeta > button { justify-self: start; }
+.acciones button { flex: 1 1 auto; }
+.tarjeta p + p { color: var(--muted); }
+ol { padding-left: 1.8rem; }
+li { padding: .45rem; border-top: 1px solid var(--line); }
+li::marker { color: var(--accent); font-variant-numeric: tabular-nums; }
+#root > p { padding: 2rem; text-align: center; }
+.aviso { color: var(--success); font-weight: 700; }
+.error { color: var(--error); }
+
+/* El cartón conserva sus filas y columnas incluso en pantallas estrechas. */
+.carton {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: clamp(.35rem, 1vw, .75rem);
+}
+.casilla {
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  gap: .25rem;
+  padding: clamp(.4rem, 1.6vw, 1rem);
+  font-size: clamp(.85rem, 2vw, 1.08rem);
+  line-height: 1.25;
+}
+.casilla small { color: var(--muted); font-size: max(.76rem, .85em); }
+.casilla::before {
+  content: "";
+  width: 1.55rem;
+  aspect-ratio: 1;
+  margin-bottom: .25rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, #111 9%, var(--edge) 10% 27%, #111 28% 48%, #45413d 49% 52%, #111 53%);
+  border: 1px solid var(--edge);
+}
+.marcada { background: var(--marked); border-color: var(--success); }
+.marcada small { color: var(--success); }
+.marcada::before {
+  background: var(--success);
+  border-color: transparent;
+  clip-path: polygon(0 48%, 12% 36%, 38% 62%, 87% 11%, 100% 24%, 38% 88%);
+}
+
+/* Portada de vinilo y formulario de acceso */
+.acceso {
+  min-height: 100svh;
+  max-width: 62rem;
+  grid-template-columns: minmax(0, 1.15fr) minmax(18rem, 1fr);
+  align-content: center;
+  column-gap: clamp(2rem, 7vw, 6rem);
+}
+.acceso .marca {
+  grid-row: 1 / 3;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5rem;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+}
+.acceso .marca::before {
+  width: 88%;
+  border-radius: 50%;
+  background:
+    url("/musica.svg") center/25% no-repeat,
+    radial-gradient(circle, transparent 22%, #0008 23%, transparent 24% 38%, #0008 39%, transparent 40% 55%, #0008 56%, transparent 57% 68%, #151515 69%),
+    repeating-radial-gradient(circle, #ffffff12 0 1px, transparent 1px 3px),
+    conic-gradient(from 25deg, #121212, #473b30, #141414 22%, #101010 32%, #56534f, #131313 46% 52%, #4f4136, #121212 71% 76%, #55534e, #121212 96%);
+  box-shadow: 0 18px 38px #0009, 0 0 0 1px #50473f;
+}
+.acceso form { align-self: end; padding: clamp(1rem, 3vw, 2rem); gap: 1.25rem; }
+.acceso button { justify-self: stretch; margin-top: .25rem; }
+.acceso p:last-child { align-self: start; text-align: center; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .acceso .marca::before { animation: giro 1.2s cubic-bezier(.16,1,.3,1); }
+  @keyframes giro { from { rotate: -65deg; } }
+}
+@media (max-width: 46rem) {
+  .acceso { grid-template-columns: minmax(0, 1fr); max-width: 25rem; }
+  .acceso .marca { grid-row: auto; gap: .75rem; }
+  .acceso .marca::before { width: clamp(4rem, 14svh, 8rem); }
+}
+@media (max-width: 34rem) {
+  header { justify-content: center; gap: 1rem; }
+  .tarjeta > button, header a { width: 100%; }
+  .casilla { border-radius: 9px; }
+  fieldset { display: grid; grid-template-columns: 1fr 1fr; }
+  .chip { margin: 0; font-size: .9rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  button, header a { transition: none; }
 }
