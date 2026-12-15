@@ -12,6 +12,12 @@ export const EMOCIONES = [
   { slug: "ternura", nombre: "Ternura", color: "#D4829C" },
   { slug: "sorpresa", nombre: "Sorpresa", color: "#2E9EB2" },
 ];
+// Misma agrupación que FAMILIAS en backend/lib/emociones.php.
+export const FAMILIAS = [
+  { slug: "vitales", nombre: "Vitales", emociones: ["alegria", "euforia", "energia", "sorpresa"] },
+  { slug: "serenas", nombre: "Serenas", emociones: ["calma", "esperanza", "ternura", "nostalgia"] },
+  { slug: "intensas", nombre: "Intensas", emociones: ["tristeza", "melancolia", "rabia", "tension"] },
+];
 export const TEMAS = [
   { slug: "videojuegos", nombre: "Videojuegos" },
   { slug: "cine", nombre: "Cine y series" },

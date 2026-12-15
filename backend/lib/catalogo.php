@@ -89,3 +89,15 @@ function obtener_catalogo(): array
   }
   return $canciones;
 }
+
+/** Canciones del catálogo cuya emoción pertenece a la familia (ya validada). */
+function canciones_de_familia(string $familia): array
+{
+    $emociones = emociones_de_familia($familia);
+    $canciones = array_filter(
+    obtener_catalogo(),
+        fn(array $c): bool => in_array($c['emotion_slug'], $emociones, true)
+    );
+    // array_filter conserva las claves: sin array_values, json_encode daría un objeto.
+    return array_values($canciones);
+}
