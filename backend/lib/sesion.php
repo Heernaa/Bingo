@@ -52,3 +52,16 @@ function exigir_sesion(): int
     }
     return $id;
 }
+
+/** Partida en juego de la sesión; 409 si no hay ninguna o ya ha terminado. */
+function exigir_partida_en_juego(): array
+{
+    $partida = $_SESSION["partida"] ?? null;
+    if (!is_array($partida)) {
+        throw new ErrorApi(409, "no_game", "No hay ninguna partida en curso");
+    }
+    if ($partida["estado"] !== "jugando") {
+        throw new ErrorApi(409, "game_over", "La partida ya ha terminado");
+    }
+    return $partida;
+}
