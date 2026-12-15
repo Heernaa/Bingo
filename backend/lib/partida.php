@@ -61,6 +61,25 @@ function sacar_cancion(array $bombo): array
     return ["id" => $bombo[0], "bombo" => array_slice($bombo, 1)];
 }
 
+/** Índices de LINEAS cuyas 3 casillas ya han salido del bombo. */
+function lineas_completas(array $carton, array $salidas): array
+{
+    $completas = [];
+    foreach (LINEAS as $indice => $casillas) {
+        $ids = array_map(fn(int $casilla): int => $carton[$casilla], $casillas);
+        if (array_diff($ids, $salidas) === []) {
+            $completas[] = $indice;
+        }
+    }
+    return $completas;
+}
+
+/** Bingo: han salido todas las canciones del cartón. */
+function es_bingo(array $carton, array $salidas): bool
+{
+    return array_diff($carton, $salidas) === [];
+}
+
 /**
  * Lo que el front puede ver de una partida: ids traducidos a canciones
  * y nunca el bombo (solo cuántas canciones quedan).
