@@ -35,12 +35,19 @@ export default function HistorialPartidas({ actual, cambio, onAbrir }) {
       <ul className="historial">
         {partidas.map((p) => (
           <li key={p.id}>
-            <span>
-              #{p.id} · {nombreFamilia(p.family)} · {p.salidas} sonadas, {p.marcas} marcadas ·{" "}
-              {p.estado === "jugando" ? "en juego" : "terminada"}
+            <span className="resumen">
+              <strong>
+                #{p.id} · {nombreFamilia(p.family)}
+              </strong>
+              <small>
+                {p.salidas} sonadas · {p.marcas} marcadas
+              </small>
+            </span>
+            <span className={`estado ${p.estado}`}>
+              {p.estado === "jugando" ? "En juego" : "Terminada"}
             </span>
             {p.id === actual ? (
-              <em>abierta</em>
+              <span className="abierta">Abierta</span>
             ) : (
               <button type="button" onClick={() => onAbrir(p.id)}>
                 {p.estado === "jugando" ? "Continuar" : "Ver"}

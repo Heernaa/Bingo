@@ -167,6 +167,8 @@ li::marker { color: var(--accent); font-variant-numeric: tabular-nums; }
   line-height: 1.25;
 }
 .casilla small { color: var(--muted); font-size: max(.76rem, .85em); }
+/* Títulos largos: guion silábico en vez de cortar a mitad de sílaba. */
+.casilla strong { overflow-wrap: break-word; hyphens: auto; }
 .casilla::before {
   content: counter(pista, decimal-leading-zero) / "";
   width: 1.85rem;
@@ -190,6 +192,63 @@ li::marker { color: var(--accent); font-variant-numeric: tabular-nums; }
   border-color: transparent;
   clip-path: polygon(0 48%, 12% 36%, 38% 62%, 87% 11%, 100% 24%, 38% 88%);
 }
+
+/* En partida cada casilla es un botón: se quita el aspecto de botón global
+   y se conserva el de casilla. PHP decide si la marca vale. */
+button.casilla {
+  min-height: 0;
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 400;
+  transition: background-color .16s;
+}
+button.casilla:enabled:hover { filter: none; background: #fff1c7; }
+button.casilla:enabled:active { translate: none; }
+button.casilla:focus-visible { outline-offset: -5px; }
+/* Sonada pero sin marcar: lista para pulsar. */
+.casilla.sonada:not(.marcada) { background: #fff1c7; }
+.casilla.sonada:not(.marcada)::before { background: var(--accent); color: var(--contrast); }
+button.casilla.marcada,
+button.casilla.marcada:disabled { background: var(--marked); color: var(--contrast); opacity: 1; cursor: default; }
+
+/* Última canción del bombo: lo primero que se lee de la partida. */
+.ultima { display: grid; gap: .15rem; }
+.ultima small { color: var(--muted); font-size: 1rem; }
+.ultima strong { font: 700 clamp(1.35rem, 3vw, 1.75rem)/1.15 var(--display); letter-spacing: -.025em; }
+
+/* Mis partidas: una fila por partida, acción alineada a la derecha. */
+.historial { list-style: none; padding: 0; }
+.historial li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: .4rem 1rem;
+  padding: .7rem 0;
+}
+.historial li:last-child { border-bottom: 1px solid var(--line); }
+.resumen { display: grid; }
+.resumen small { color: var(--muted); }
+.estado {
+  padding: .2rem .65rem;
+  border-radius: 2rem;
+  font-size: .85rem;
+  font-weight: 650;
+  background: #d6eed7;
+  justify-self: start;
+}
+.estado.terminada { background: var(--line); }
+.historial button, .abierta {
+  min-width: 7.5rem;
+  min-height: 44px;
+  padding: .45rem 1rem;
+}
+.historial button {
+  color: var(--ink);
+  border-color: var(--edge);
+  background: var(--surface);
+}
+.abierta { color: var(--muted); font-weight: 650; text-align: center; }
 
 /* El coro se apoya en el borde superior del formulario. */
 .acceso {
@@ -231,6 +290,8 @@ li::marker { color: var(--accent); font-variant-numeric: tabular-nums; }
   .tarjeta > button, header a { width: 100%; }
   fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
   .chip { margin: 0; font-size: .87rem; padding: .35rem; }
+  .historial li { grid-template-columns: minmax(0, 1fr) auto; }
+  .historial .resumen { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) {
   button, header a { transition: none; }

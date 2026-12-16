@@ -53,7 +53,8 @@ export default function NuevaPartida({ terminada, ocupado, onEmpezar }) {
 
   return (
     <form className="tarjeta" onSubmit={enviar}>
-      {terminada && <p>Partida terminada. ¿Otra?</p>}
+      <h2>Nueva partida</h2>
+      {terminada && <p className="aviso">Partida terminada. ¿Otra?</p>}
       <fieldset>
         <legend>Temas (ninguno = todos)</legend>
         {TEMAS.map((t) => (

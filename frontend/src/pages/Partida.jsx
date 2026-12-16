@@ -120,10 +120,11 @@ export default function Partida() {
 
       {partida && (
         <>
-          <section className="tarjeta">
+          <section className="tarjeta bombo">
             {ultima ? (
-              <p>
-                Ha salido: <strong>{ultima.title}</strong> — {ultima.artist}
+              <p className="ultima">
+                <strong>{ultima.title}</strong>
+                <small>{ultima.artist} · última en salir</small>
               </p>
             ) : (
               <p>Todavía no ha salido ninguna canción.</p>
