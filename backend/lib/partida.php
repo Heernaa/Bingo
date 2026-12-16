@@ -61,23 +61,42 @@ function sacar_cancion(array $bombo): array
     return ["id" => $bombo[0], "bombo" => array_slice($bombo, 1)];
 }
 
-/** Índices de LINEAS cuyas 3 casillas ya han salido del bombo. */
-function lineas_completas(array $carton, array $salidas): array
+/**
+ * Marca la casilla y devuelve las marcas nuevas (sin modificar las recibidas).
+ * La regla clave: solo se marca lo que ya ha sonado; si no, 422.
+ */
+function marcar_casilla(array $carton, array $salidas, array $marcas, mixed $casilla): array
+{
+    if (!is_int($casilla) || $casilla < 0 || $casilla >= TAMANO_CARTON) {
+        throw new ErrorApi(422, "invalid_cell", "La casilla debe ser un número de 0 a 8");
+    }
+    if (!in_array($carton[$casilla], $salidas, true)) {
+        throw new ErrorApi(422, "not_played", "Esa canción todavía no ha sonado");
+    }
+    if (in_array($casilla, $marcas, true)) {
+        return $marcas; // marcar dos veces no cambia nada
+    }
+    $nuevas = [...$marcas, $casilla];
+    sort($nuevas);
+    return $nuevas;
+}
+
+/** Índices de LINEAS cuyas 3 casillas están marcadas. */
+function lineas_completas(array $marcas): array
 {
     $completas = [];
     foreach (LINEAS as $indice => $casillas) {
-        $ids = array_map(fn(int $casilla): int => $carton[$casilla], $casillas);
-        if (array_diff($ids, $salidas) === []) {
+        if (array_diff($casillas, $marcas) === []) {
             $completas[] = $indice;
         }
     }
     return $completas;
 }
 
-/** Bingo: han salido todas las canciones del cartón. */
-function es_bingo(array $carton, array $salidas): bool
+/** Bingo: las 9 casillas del cartón están marcadas. */
+function es_bingo(array $marcas): bool
 {
-    return array_diff($carton, $salidas) === [];
+    return count(array_unique($marcas)) === TAMANO_CARTON;
 }
 
 /**
@@ -92,6 +111,7 @@ function vista_partida(array $partida): array
         "family" => $partida["familia"],
         "carton" => array_map($cancion, $partida["carton"]),
         "salidas" => array_map($cancion, $partida["salidas"]), // en orden de salida
+        "marcas" => $partida["marcas"], // índices de casilla marcados
         "restantes" => count($partida["bombo"]),
         "lineas_cantadas" => $partida["lineas_cantadas"],
         "estado" => $partida["estado"],

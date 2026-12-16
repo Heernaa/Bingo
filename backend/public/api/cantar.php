@@ -21,9 +21,9 @@ ejecutar_api(function (): void {
     $tipo = $datos["tipo"] ?? null;
 
     if ($tipo === "linea") {
-        // Solo cuentan las líneas completas que aún no se habían cantado.
+        // Solo cuentan las líneas marcadas que aún no se habían cantado.
         $nuevas = array_values(array_diff(
-            lineas_completas($partida["carton"], $partida["salidas"]),
+            lineas_completas($partida["marcas"]),
             $partida["lineas_cantadas"],
         ));
         if ($nuevas === []) {
@@ -31,7 +31,7 @@ ejecutar_api(function (): void {
         }
         $partida["lineas_cantadas"] = [...$partida["lineas_cantadas"], ...$nuevas];
     } elseif ($tipo === "bingo") {
-        if (!es_bingo($partida["carton"], $partida["salidas"])) {
+        if (!es_bingo($partida["marcas"])) {
             throw new ErrorApi(422, "not_a_bingo", "Todavía no tienes bingo");
         }
         $partida["estado"] = "terminada";

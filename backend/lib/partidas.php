@@ -7,7 +7,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . "/db.php";
 
-const COLUMNAS_JSON = ["carton", "bombo", "salidas", "lineas_cantadas", "canciones"];
+const COLUMNAS_JSON = ["carton", "bombo", "salidas", "marcas", "lineas_cantadas", "canciones"];
 
 /** Fila de MariaDB -> partida con los arrays ya decodificados. */
 function partida_desde_fila(array $fila): array
@@ -74,11 +74,12 @@ function partida_en_curso(int $usuarioId): ?array
 function guardar_partida(array $partida): void
 {
     $sql = "UPDATE partidas
-               SET bombo = ?, salidas = ?, lineas_cantadas = ?, estado = ?
+               SET bombo = ?, salidas = ?, marcas = ?, lineas_cantadas = ?, estado = ?
              WHERE id = ? AND usuario_id = ?";
     db()->prepare($sql)->execute([
         json_columna($partida["bombo"]),
         json_columna($partida["salidas"]),
+        json_columna($partida["marcas"]),
         json_columna($partida["lineas_cantadas"]),
         $partida["estado"],
         $partida["id"],

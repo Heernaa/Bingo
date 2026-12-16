@@ -60,6 +60,11 @@ export default function Partida() {
     if (datos) setPartida(datos.partida);
   }
 
+  async function marcar(casilla) {
+    const datos = await accion("/api/marcar.php", { partida_id: partida.id, casilla });
+    if (datos) setPartida(datos);
+  }
+
   async function cantar(tipo) {
     const datos = await accion("/api/cantar.php", { partida_id: partida.id, tipo });
     if (!datos) return;
@@ -141,7 +146,12 @@ export default function Partida() {
             )}
           </section>
 
-          <Carton canciones={partida.carton} salidas={partida.salidas} />
+          <Carton
+            canciones={partida.carton}
+            salidas={partida.salidas}
+            marcas={partida.marcas}
+            onMarcar={jugando ? marcar : null}
+          />
 
           {partida.salidas.length > 0 && (
             <section className="tarjeta">
