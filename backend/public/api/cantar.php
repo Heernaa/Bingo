@@ -16,6 +16,7 @@ ejecutar_api(function (): void {
     $usuarioId = exigir_sesion();
     $datos = leer_json(); // {"partida_id": 7, ...}
     $partida = buscar_partida($usuarioId, leer_id_partida($datos)); // 404 si no es tuya
+    exigir_version($partida, $datos); // 409 si viene de una pestaña antigua
     exigir_en_juego($partida);
 
     $tipo = $datos["tipo"] ?? null;
@@ -39,7 +40,7 @@ ejecutar_api(function (): void {
         throw new ErrorApi(422, "invalid_type", "Solo se puede cantar línea o bingo");
     }
 
-    guardar_partida($partida);
+    $partida = guardar_partida($partida);
 
     responder_json([
         "premio" => $tipo,

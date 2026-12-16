@@ -16,6 +16,7 @@ ejecutar_api(function (): void {
     $usuarioId = exigir_sesion();
     $datos = leer_json(); // {"partida_id": 7, ...}
     $partida = buscar_partida($usuarioId, leer_id_partida($datos)); // 404 si no es tuya
+    exigir_version($partida, $datos); // 409 si viene de una pestaña antigua
     exigir_en_juego($partida);
 
     // sacar_cancion() lanza 409 bombo_empty si ya no quedan canciones.
@@ -23,7 +24,7 @@ ejecutar_api(function (): void {
 
     $partida["bombo"] = $sacada["bombo"];
     $partida["salidas"][] = $sacada["id"];
-    guardar_partida($partida);
+    $partida = guardar_partida($partida);
 
     responder_json([
         "cancion" => $partida["canciones"][$sacada["id"]],

@@ -17,6 +17,7 @@ function partida_desde_fila(array $fila): array
     }
     $fila["id"] = (int) $fila["id"];
     $fila["usuario_id"] = (int) $fila["usuario_id"];
+    $fila["version"] = (int) $fila["version"];
     return $fila;
 }
 
@@ -70,13 +71,19 @@ function partida_en_curso(int $usuarioId): ?array
     return $fila === false ? null : partida_desde_fila($fila);
 }
 
-/** Guarda el estado que cambia durante el juego. */
-function guardar_partida(array $partida): void
+/**
+ * Guarda el estado que cambia durante el juego y devuelve la partida con la
+ * versión nueva. Comprobar y escribir es UNA sentencia (WHERE version = ?):
+ * si otra pestaña guardó en medio, no se actualiza ninguna fila y es 409.
+ */
+function guardar_partida(array $partida): array
 {
     $sql = "UPDATE partidas
-               SET bombo = ?, salidas = ?, marcas = ?, lineas_cantadas = ?, estado = ?
-             WHERE id = ? AND usuario_id = ?";
-    db()->prepare($sql)->execute([
+               SET bombo = ?, salidas = ?, marcas = ?, lineas_cantadas = ?, estado = ?,
+                   version = version + 1
+             WHERE id = ? AND usuario_id = ? AND version = ?";
+    $consulta = db()->prepare($sql);
+    $consulta->execute([
         json_columna($partida["bombo"]),
         json_columna($partida["salidas"]),
         json_columna($partida["marcas"]),
@@ -84,7 +91,13 @@ function guardar_partida(array $partida): void
         $partida["estado"],
         $partida["id"],
         $partida["usuario_id"],
+        $partida["version"],
     ]);
+    if ($consulta->rowCount() === 0) {
+        throw new ErrorApi(409, "stale_version", "La partida ha cambiado en otra pestaña");
+    }
+    $partida["version"]++;
+    return $partida;
 }
 
 /** Id de partida del body: entero positivo o 422. */
@@ -95,6 +108,21 @@ function leer_id_partida(array $datos): int
         throw new ErrorApi(422, "invalid_game_id", "Falta el id de la partida");
     }
     return $id;
+}
+
+/**
+ * La versión que el cliente cree tener debe ser la actual: si no, ha jugado
+ * desde una pestaña antigua y se rechaza antes de aplicar ninguna regla.
+ */
+function exigir_version(array $partida, array $datos): void
+{
+    $version = $datos["version"] ?? null;
+    if (!is_int($version) || $version < 1) {
+        throw new ErrorApi(422, "invalid_version", "Falta la versión de la partida");
+    }
+    if ($version !== $partida["version"]) {
+        throw new ErrorApi(409, "stale_version", "La partida ha cambiado en otra pestaña");
+    }
 }
 
 /** 409 si la partida ya ha terminado: no se puede seguir jugando. */

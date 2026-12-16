@@ -43,6 +43,10 @@ export default function Partida() {
       // Sesión caducada: RutaPrivada redirige al login.
       if (e.status === 401) setUsuario(null);
       setError(e.message);
+      // Otra pestaña ha jugado: traemos el estado actual para seguir desde ahí.
+      if (e.code === "stale_version" && cuerpo.partida_id) {
+        api(`/api/partida.php?id=${cuerpo.partida_id}`).then(setPartida).catch(() => {});
+      }
       return null;
     } finally {
       setOcupado(false);
@@ -55,18 +59,23 @@ export default function Partida() {
     if (datos) setPartida(datos);
   }
 
+  /** Acción sobre la partida actual: siempre con su id y la versión que vemos. */
+  function jugar(ruta, extra = {}) {
+    return accion(ruta, { partida_id: partida.id, version: partida.version, ...extra });
+  }
+
   async function sacar() {
-    const datos = await accion("/api/bombo.php", { partida_id: partida.id });
+    const datos = await jugar("/api/bombo.php");
     if (datos) setPartida(datos.partida);
   }
 
   async function marcar(casilla) {
-    const datos = await accion("/api/marcar.php", { partida_id: partida.id, casilla });
+    const datos = await jugar("/api/marcar.php", { casilla });
     if (datos) setPartida(datos);
   }
 
   async function cantar(tipo) {
-    const datos = await accion("/api/cantar.php", { partida_id: partida.id, tipo });
+    const datos = await jugar("/api/cantar.php", { tipo });
     if (!datos) return;
     setPartida(datos.partida);
     setMensaje(tipo === "bingo" ? "¡Bingo! Has ganado la partida." : "¡Línea correcta!");
