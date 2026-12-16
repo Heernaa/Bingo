@@ -4,6 +4,7 @@ import { api, postJson } from "../lib/api";
 import { useSesion } from "../lib/sesion.jsx";
 import { FAMILIAS } from "../lib/emociones.js";
 import Carton from "../components/Carton.jsx";
+import HistorialPartidas from "../components/HistorialPartidas.jsx";
 
 export default function Partida() {
   const { csrf, setUsuario } = useSesion();
@@ -57,6 +58,17 @@ export default function Partida() {
     evento.preventDefault();
     const datos = await accion("/api/partida.php", { family: familia });
     if (datos) setPartida(datos);
+  }
+
+  /** Abre una partida del historial (PHP responde 404 si no es tuya). */
+  async function abrir(id) {
+    setError(null);
+    setMensaje(null);
+    try {
+      setPartida(await api(`/api/partida.php?id=${id}`));
+    } catch (e) {
+      setError(e.message);
+    }
   }
 
   /** Acción sobre la partida actual: siempre con su id y la versión que vemos. */
@@ -176,6 +188,11 @@ export default function Partida() {
           )}
         </>
       )}
+      <HistorialPartidas
+        actual={partida?.id}
+        cambio={`${partida?.id}-${partida?.version}`}
+        onAbrir={abrir}
+      />
     </main>
   );
 }

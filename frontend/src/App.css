@@ -59,3 +59,16 @@ button.casilla {
 .aviso {
   margin: 0;
 }
+.historial {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.historial li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}

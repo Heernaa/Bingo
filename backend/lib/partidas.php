@@ -71,6 +71,33 @@ function partida_en_curso(int $usuarioId): ?array
     return $fila === false ? null : partida_desde_fila($fila);
 }
 
+/** Resumen de las partidas del usuario, de la más reciente a la más antigua. */
+function listar_partidas(int $usuarioId): array
+{
+    $consulta = db()->prepare(
+        "SELECT id, familia, estado,
+                JSON_LENGTH(salidas) AS salidas,
+                JSON_LENGTH(marcas) AS marcas,
+                JSON_LENGTH(lineas_cantadas) AS lineas,
+                creada_en, actualizada_en
+           FROM partidas
+          WHERE usuario_id = ?
+          ORDER BY actualizada_en DESC, id DESC
+          LIMIT 50",
+    );
+    $consulta->execute([$usuarioId]);
+    return array_map(fn(array $f): array => [
+        "id" => (int) $f["id"],
+        "family" => $f["familia"],
+        "estado" => $f["estado"],
+        "salidas" => (int) $f["salidas"],
+        "marcas" => (int) $f["marcas"],
+        "lineas" => (int) $f["lineas"],
+        "creada_en" => $f["creada_en"],
+        "actualizada_en" => $f["actualizada_en"],
+    ], $consulta->fetchAll());
+}
+
 /**
  * Guarda el estado que cambia durante el juego y devuelve la partida con la
  * versión nueva. Comprobar y escribir es UNA sentencia (WHERE version = ?):
