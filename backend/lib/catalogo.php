@@ -90,14 +90,43 @@ function obtener_catalogo(): array
   return $canciones;
 }
 
-/** Canciones del catálogo cuya emoción pertenece a la familia (ya validada). */
-function canciones_de_familia(string $familia): array
+/**
+ * Regla pura: canciones de $catalogo cuya emoción es de la familia y, si hay
+ * temas, cuyo tema es uno de ellos (los temas se suman entre sí: OR).
+ */
+function filtrar_canciones(array $catalogo, string $familia, array $temas = []): array
 {
     $emociones = emociones_de_familia($familia);
     $canciones = array_filter(
-    obtener_catalogo(),
+        $catalogo,
         fn(array $c): bool => in_array($c['emotion_slug'], $emociones, true)
+            && ($temas === [] || in_array($c['theme_slug'], $temas, true))
     );
     // array_filter conserva las claves: sin array_values, json_encode daría un objeto.
     return array_values($canciones);
+}
+
+/** Canciones del catálogo de Supabase para una familia (ya validada) y unos temas. */
+function canciones_de_familia(string $familia, array $temas = []): array
+{
+    return filtrar_canciones(obtener_catalogo(), $familia, $temas);
+}
+
+/**
+ * Para cada familia: cuántas canciones hay con esos temas y si llegan para
+ * llenar el bombo. Con esto el selector deshabilita las que no llegan.
+ */
+function disponibilidad_familias(array $catalogo, array $temas): array
+{
+    $resultado = [];
+    foreach (array_keys(FAMILIAS) as $familia) {
+        $total = count(filtrar_canciones($catalogo, $familia, $temas));
+        $resultado[] = [
+            'family' => $familia,
+            'songs' => $total,
+            'needed' => TAMANO_BOMBO,
+            'available' => $total >= TAMANO_BOMBO,
+        ];
+    }
+    return $resultado;
 }

@@ -2,14 +2,13 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { api, postJson } from "../lib/api";
 import { useSesion } from "../lib/sesion.jsx";
-import { FAMILIAS } from "../lib/emociones.js";
 import Carton from "../components/Carton.jsx";
+import NuevaPartida from "../components/NuevaPartida.jsx";
 import HistorialPartidas from "../components/HistorialPartidas.jsx";
 
 export default function Partida() {
   const { csrf, setUsuario } = useSesion();
   const [partida, setPartida] = useState(null); // lo que devuelve vista_partida()
-  const [familia, setFamilia] = useState("serenas");
   const [cargando, setCargando] = useState(true);
   const [ocupado, setOcupado] = useState(false);
   const [mensaje, setMensaje] = useState(null);
@@ -54,9 +53,8 @@ export default function Partida() {
     }
   }
 
-  async function empezar(evento) {
-    evento.preventDefault();
-    const datos = await accion("/api/partida.php", { family: familia });
+  async function empezar(family, themes) {
+    const datos = await accion("/api/partida.php", { family, themes });
     if (datos) setPartida(datos);
   }
 
@@ -117,24 +115,7 @@ export default function Partida() {
       )}
 
       {!jugando && (
-        <form className="tarjeta" onSubmit={empezar}>
-          {partida && <p>Partida terminada. ¿Otra?</p>}
-          <label htmlFor="familia">Familia de emociones</label>{" "}
-          <select
-            id="familia"
-            value={familia}
-            onChange={(e) => setFamilia(e.target.value)}
-          >
-            {FAMILIAS.map((f) => (
-              <option key={f.slug} value={f.slug}>
-                {f.nombre}
-              </option>
-            ))}
-          </select>{" "}
-          <button type="submit" disabled={ocupado}>
-            Empezar partida
-          </button>
-        </form>
+        <NuevaPartida terminada={Boolean(partida)} ocupado={ocupado} onEmpezar={empezar} />
       )}
 
       {partida && (

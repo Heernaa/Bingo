@@ -31,7 +31,7 @@ ejecutar_api(function (): void {
 
     $usuarioId = exigir_sesion();
 
-    $datos = leer_json(); // {"family":"serenas"}
+    $datos = leer_json(); // {"family":"serenas","themes":["cine"]}
     $familia = $datos["family"] ?? null;
     if (!es_familia_valida($familia)) {
         throw new ErrorApi(
@@ -41,12 +41,16 @@ ejecutar_api(function (): void {
         );
     }
 
-    $canciones = canciones_de_familia($familia);
+    $temas = validar_temas($datos["themes"] ?? []); // [] = todos los temas
+
+    // El selector ya deshabilita las familias sin canciones, pero quien
+    // decide es el servidor: se vuelve a comprobar aquí.
+    $canciones = canciones_de_familia($familia, $temas);
     if (!hay_suficientes($canciones)) {
         throw new ErrorApi(
             422,
             "not_enough_songs",
-            "No hay canciones suficientes para esta familia",
+            "No hay canciones suficientes para esta familia y estos temas",
         );
     }
 
