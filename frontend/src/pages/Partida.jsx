@@ -2,19 +2,19 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { api, postJson } from "../lib/api";
 import { useSesion } from "../lib/sesion.jsx";
-import { FAMILIAS } from "../lib/emociones.js";
 import Carton from "../components/Carton.jsx";
+import NuevaPartida from "../components/NuevaPartida.jsx";
+import HistorialPartidas from "../components/HistorialPartidas.jsx";
 
 export default function Partida() {
   const { csrf, setUsuario } = useSesion();
   const [partida, setPartida] = useState(null); // lo que devuelve vista_partida()
-  const [familia, setFamilia] = useState("serenas");
   const [cargando, setCargando] = useState(true);
   const [ocupado, setOcupado] = useState(false);
   const [mensaje, setMensaje] = useState(null);
   const [error, setError] = useState(null);
 
-  // Al entrar: si hay una partida en la sesión, se retoma.
+  // Al entrar: si tienes una partida en juego guardada, se retoma.
   useEffect(() => {
     let vigente = true;
     api("/api/partida.php")
@@ -43,25 +43,49 @@ export default function Partida() {
       // Sesión caducada: RutaPrivada redirige al login.
       if (e.status === 401) setUsuario(null);
       setError(e.message);
+      // Otra pestaña ha jugado: traemos el estado actual para seguir desde ahí.
+      if (e.code === "stale_version" && cuerpo.partida_id) {
+        api(`/api/partida.php?id=${cuerpo.partida_id}`).then(setPartida).catch(() => {});
+      }
       return null;
     } finally {
       setOcupado(false);
     }
   }
 
-  async function empezar(evento) {
-    evento.preventDefault();
-    const datos = await accion("/api/partida.php", { family: familia });
+  async function empezar(family, themes) {
+    const datos = await accion("/api/partida.php", { family, themes });
     if (datos) setPartida(datos);
   }
 
+  /** Abre una partida del historial (PHP responde 404 si no es tuya). */
+  async function abrir(id) {
+    setError(null);
+    setMensaje(null);
+    try {
+      setPartida(await api(`/api/partida.php?id=${id}`));
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+
+  /** Acción sobre la partida actual: siempre con su id y la versión que vemos. */
+  function jugar(ruta, extra = {}) {
+    return accion(ruta, { partida_id: partida.id, version: partida.version, ...extra });
+  }
+
   async function sacar() {
-    const datos = await accion("/api/bombo.php", {});
+    const datos = await jugar("/api/bombo.php");
     if (datos) setPartida(datos.partida);
   }
 
+  async function marcar(casilla) {
+    const datos = await jugar("/api/marcar.php", { casilla });
+    if (datos) setPartida(datos);
+  }
+
   async function cantar(tipo) {
-    const datos = await accion("/api/cantar.php", { tipo });
+    const datos = await jugar("/api/cantar.php", { tipo });
     if (!datos) return;
     setPartida(datos.partida);
     setMensaje(tipo === "bingo" ? "¡Bingo! Has ganado la partida." : "¡Línea correcta!");
@@ -91,24 +115,7 @@ export default function Partida() {
       )}
 
       {!jugando && (
-        <form className="tarjeta" onSubmit={empezar}>
-          {partida && <p>Partida terminada. ¿Otra?</p>}
-          <label htmlFor="familia">Familia de emociones</label>{" "}
-          <select
-            id="familia"
-            value={familia}
-            onChange={(e) => setFamilia(e.target.value)}
-          >
-            {FAMILIAS.map((f) => (
-              <option key={f.slug} value={f.slug}>
-                {f.nombre}
-              </option>
-            ))}
-          </select>{" "}
-          <button type="submit" disabled={ocupado}>
-            Empezar partida
-          </button>
-        </form>
+        <NuevaPartida terminada={Boolean(partida)} ocupado={ocupado} onEmpezar={empezar} />
       )}
 
       {partida && (
@@ -141,7 +148,12 @@ export default function Partida() {
             )}
           </section>
 
-          <Carton canciones={partida.carton} salidas={partida.salidas} />
+          <Carton
+            canciones={partida.carton}
+            salidas={partida.salidas}
+            marcas={partida.marcas}
+            onMarcar={jugando ? marcar : null}
+          />
 
           {partida.salidas.length > 0 && (
             <section className="tarjeta">
@@ -157,6 +169,11 @@ export default function Partida() {
           )}
         </>
       )}
+      <HistorialPartidas
+        actual={partida?.id}
+        cambio={`${partida?.id}-${partida?.version}`}
+        onAbrir={abrir}
+      />
     </main>
   );
 }

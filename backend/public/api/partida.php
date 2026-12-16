@@ -4,12 +4,21 @@ declare(strict_types=1);
 
 require __DIR__ . "/../../lib/bootstrap.php";
 require __DIR__ . "/../../lib/sesion.php";
+require __DIR__ . "/../../lib/partidas.php";
 
 ejecutar_api(function (): void {
-    // GET: partida en curso (o null), para retomarla al recargar la página.
+    // GET ?id=N: esa partida (404 si no es tuya).
+    // GET sin id: la última en juego (o null), para retomarla al entrar.
     if ($_SERVER["REQUEST_METHOD"] === "GET") {
-        exigir_sesion();
-        $partida = $_SESSION["partida"] ?? null;
+        $usuarioId = exigir_sesion();
+        if (isset($_GET["id"])) {
+            $id = filter_var($_GET["id"], FILTER_VALIDATE_INT, ["options" => ["min_range" => 1]]);
+            if ($id === false) {
+                throw new ErrorApi(422, "invalid_game_id", "Id de partida no válido");
+            }
+            responder_json(vista_partida(buscar_partida($usuarioId, $id)));
+        }
+        $partida = partida_en_curso($usuarioId);
         responder_json($partida === null ? null : vista_partida($partida));
     }
 
@@ -20,9 +29,9 @@ ejecutar_api(function (): void {
         throw new ErrorApi(403, "csrf_invalid", "Token CSRF no válido");
     }
 
-    exigir_sesion();
+    $usuarioId = exigir_sesion();
 
-    $datos = leer_json(); // {"family":"serenas"}
+    $datos = leer_json(); // {"family":"serenas","themes":["cine"]}
     $familia = $datos["family"] ?? null;
     if (!es_familia_valida($familia)) {
         throw new ErrorApi(
@@ -32,12 +41,16 @@ ejecutar_api(function (): void {
         );
     }
 
-    $canciones = canciones_de_familia($familia);
+    $temas = validar_temas($datos["themes"] ?? []); // [] = todos los temas
+
+    // El selector ya deshabilita las familias sin canciones, pero quien
+    // decide es el servidor: se vuelve a comprobar aquí.
+    $canciones = canciones_de_familia($familia, $temas);
     if (!hay_suficientes($canciones)) {
         throw new ErrorApi(
             422,
             "not_enough_songs",
-            "No hay canciones suficientes para esta familia",
+            "No hay canciones suficientes para esta familia y estos temas",
         );
     }
 
@@ -52,17 +65,9 @@ ejecutar_api(function (): void {
         $cancionesPartida[$id] = $porId[$id];
     }
 
-    // Crear una partida nueva sustituye a la anterior, si la había.
-    $_SESSION["partida"] = [
-        "familia" => $familia,
-        "carton" => $carton, // ids en orden de casilla (0..8)
-        "bombo" => $bombo, // ids pendientes en orden de salida: secreto
-        "salidas" => [], // ids que ya han sonado
-        "lineas_cantadas" => [], // índices de LINEAS ya premiados
-        "canciones" => $cancionesPartida,
-        "estado" => "jugando",
-    ];
+    // Cada partida es una fila nueva: las anteriores quedan en el historial.
+    $partida = crear_partida($usuarioId, $familia, $carton, $bombo, $cancionesPartida);
 
     // Misma forma que el GET: el front siempre recibe la partida igual.
-    responder_json(vista_partida($_SESSION["partida"]), 201);
+    responder_json(vista_partida($partida), 201);
 });

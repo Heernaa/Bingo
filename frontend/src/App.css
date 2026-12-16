@@ -37,6 +37,16 @@ body {
   color: #b42318;
 }
 
+button.casilla {
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+.casilla.sonada {
+  border: 2px dashed #2f9e5b;
+}
 .casilla.marcada {
   background: #d1f2dc;
   outline: 2px solid #2f9e5b;
@@ -48,4 +58,17 @@ body {
 }
 .aviso {
   margin: 0;
+}
+.historial {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.historial li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
 }

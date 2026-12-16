@@ -57,3 +57,20 @@ function emociones_de_familia(string $familia): array
 {
     return FAMILIAS[$familia][1];
 }
+
+/**
+ * Lista de temas recibida del cliente: lista de slugs válidos, sin repetir.
+ * Vacía significa "todos los temas". 422 si no es una lista o hay uno inventado.
+ */
+function validar_temas(mixed $temas): array
+{
+    if (!is_array($temas) || !array_is_list($temas)) {
+        throw new ErrorApi(422, "invalid_theme", "Los temas deben ser una lista");
+    }
+    foreach ($temas as $tema) {
+        if (!es_tema_valido($tema)) {
+            throw new ErrorApi(422, "invalid_theme", "Tema no permitido");
+        }
+    }
+    return array_values(array_unique($temas));
+}
