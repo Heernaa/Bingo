@@ -14,7 +14,7 @@ export default function Partida() {
   const [mensaje, setMensaje] = useState(null);
   const [error, setError] = useState(null);
 
-  // Al entrar: si hay una partida en la sesión, se retoma.
+  // Al entrar: si tienes una partida en juego guardada, se retoma.
   useEffect(() => {
     let vigente = true;
     api("/api/partida.php")
@@ -56,12 +56,12 @@ export default function Partida() {
   }
 
   async function sacar() {
-    const datos = await accion("/api/bombo.php", {});
+    const datos = await accion("/api/bombo.php", { partida_id: partida.id });
     if (datos) setPartida(datos.partida);
   }
 
   async function cantar(tipo) {
-    const datos = await accion("/api/cantar.php", { tipo });
+    const datos = await accion("/api/cantar.php", { partida_id: partida.id, tipo });
     if (!datos) return;
     setPartida(datos.partida);
     setMensaje(tipo === "bingo" ? "¡Bingo! Has ganado la partida." : "¡Línea correcta!");

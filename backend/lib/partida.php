@@ -88,6 +88,7 @@ function vista_partida(array $partida): array
 {
     $cancion = fn(int $id): array => $partida["canciones"][$id];
     return [
+        "id" => $partida["id"],
         "family" => $partida["familia"],
         "carton" => array_map($cancion, $partida["carton"]),
         "salidas" => array_map($cancion, $partida["salidas"]), // en orden de salida
