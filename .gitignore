@@ -7,3 +7,12 @@ frontend/dist/
 # PHP CS Fixer configuration
 /.php-cs-fixer.cache
 /.php-cs-fixer.dist.php
+.agents/
+.claude/
+
+# Audio sin permiso de distribución: se copia a mano (ver README)
+backend/public/audio/*
+!backend/public/audio/.gitkeep
+
+# Ficheros del sistema
+.DS_Store
