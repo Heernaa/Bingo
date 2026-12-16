@@ -36,7 +36,8 @@ export default function Registro() {
   }
 
   return (
-    <main className="contenedor">
+    <main className="contenedor acceso">
+      <div className="marca">Bingo musical</div>
       <form className="tarjeta" onSubmit={enviar}>
         <h1>Registro</h1>
 

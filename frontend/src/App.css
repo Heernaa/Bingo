@@ -1,74 +1,237 @@
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
-  background: #f4f5f9;
+@font-face {
+  font-family: "DM Sans";
+  src: url("/fonts/dm-sans/latin.woff2");
+  font-weight: 100 1000;
+  font-display: swap;
 }
-.contenedor {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-.tarjeta {
-  background: #fff;
-  border-radius: 14px;
-  padding: 1.25rem;
-}
-.carton {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.6rem;
-}
-.casilla {
-  display: flex;
-  flex-direction: column;
-  padding: 0.9rem;
-  background: #fff;
-  border-radius: 12px;
-}
-.chip {
-  display: inline-flex;
-  gap: 0.35rem;
-  margin-right: 0.75rem;
-}
-.error {
-  color: #b42318;
+@font-face {
+  font-family: Fraunces;
+  src: url("/fonts/fraunces/latin.woff2");
+  font-weight: 100 900;
+  font-display: swap;
 }
 
-button.casilla {
-  font: inherit;
-  text-align: left;
-  color: inherit;
-  border: 2px solid transparent;
+:root {
+  --paper: #fff7e6;
+  --surface: #fffdf6;
+  --ink: #183c33;
+  --muted: #485e53;
+  --line: #d3ceba;
+  --edge: #63796b;
+  --accent: #126049;
+  --contrast: #fffdf6;
+  --marked: #16533f;
+  --success: #ffdf83;
+  --error: #a32619;
+  --display: Fraunces, Georgia, serif;
+  --radius: 22px;
+  font: 1.0625rem/1.45 "DM Sans", system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  accent-color: var(--accent);
+  caret-color: var(--accent);
+  scrollbar-color: var(--edge) var(--paper);
+}
+::selection { background: #ffdf83; color: var(--ink); }
+* { box-sizing: border-box; }
+body, p, h1, h2, ol { margin: 0; }
+h1, h2, .marca {
+  font: 700 1.45rem/1.12 var(--display);
+  letter-spacing: -.035em;
+}
+h1, .marca { font-size: clamp(1.85rem, 4vw, 2.7rem); }
+.contenedor {
+  width: min(94%, 58rem);
+  margin: auto;
+  padding: clamp(1.25rem, 4vw, 3rem) 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.15rem;
+  overflow-wrap: anywhere;
+}
+header, .marca, .acciones, .chip {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+}
+header, .acciones { flex-wrap: wrap; }
+header { justify-content: space-between; padding-bottom: 1.25rem; border-bottom: 2px solid; }
+.marca::before {
+  content: "";
+  width: 1.25em;
+  aspect-ratio: 1;
+  background: url("/musica.svg") center/contain no-repeat;
+}
+.tarjeta, .casilla {
+  padding: clamp(1rem, 3vw, 1.6rem);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  display: grid;
+  gap: .85rem;
+}
+.tarjeta { grid-template-columns: minmax(0, 1fr); }
+.contenedor:not(.acceso) .tarjeta {
+  border: 0;
+  background: transparent;
+  padding: .35rem 0;
+}
+label, legend { font-weight: 650; }
+fieldset, legend { padding: 0; margin: 0; border: 0; min-width: 0; }
+legend { margin-bottom: .35rem; }
+.chip {
+  display: inline-flex;
+  min-height: 44px;
+  gap: .4rem;
+  padding: .4rem .65rem;
+  margin: .2rem .4rem .2rem 0;
+  border-radius: 2rem;
+  border: 1px solid var(--line);
+  font-weight: 500;
   cursor: pointer;
 }
-.casilla.sonada {
-  border: 2px dashed #2f9e5b;
+.chip:hover { border-color: var(--accent); }
+.chip:has(:checked) { background: #d6eed7; border-color: var(--accent); }
+input[type="checkbox"] { margin: 0; width: 1.1rem; height: 1.1rem; cursor: pointer; }
+input, select, button { font: inherit; color: inherit; }
+input:not([type="checkbox"]), select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: .7rem;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  text-overflow: ellipsis;
 }
-.casilla.marcada {
-  background: #d1f2dc;
-  outline: 2px solid #2f9e5b;
+label input { margin-top: .4rem; }
+select { cursor: pointer; }
+a { color: var(--accent); text-underline-offset: .22em; font-weight: 650; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+button, header a {
+  display: inline-grid;
+  place-items: center;
+  min-height: 48px;
+  padding: .65rem 1.2rem;
+  border-radius: 2rem;
+  background: var(--accent);
+  border: 1px solid transparent;
+  color: var(--contrast);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: translate .16s, filter .16s, background-color .16s;
 }
-.acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
+.salir button, .acciones button + button, header a[href="/"] {
+  color: var(--ink);
+  border-color: var(--edge);
+  background: var(--surface);
 }
-.aviso {
-  margin: 0;
-}
-.historial {
-  list-style: none;
-  padding: 0;
+button:enabled:hover, header a:hover { filter: brightness(.92); }
+button:enabled:active, header a:active { translate: 0 1px; }
+button:disabled { opacity: .6; cursor: not-allowed; }
+.salir { text-align: right; }
+.tarjeta > button { justify-self: start; }
+.acciones button { flex: 1 1 auto; }
+.tarjeta p + p { color: var(--muted); }
+ol { padding-left: 1.8rem; }
+li { padding: .45rem; border-top: 1px solid var(--line); }
+li::marker { color: var(--accent); font-variant-numeric: tabular-nums; }
+#root > p { padding: 2rem; text-align: center; }
+.aviso { color: var(--accent); font-weight: 700; }
+.error { color: var(--error); }
+
+/* El cartón conserva sus filas y columnas incluso en pantallas estrechas. */
+.carton {
   display: grid;
-  gap: 0.5rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  border: 2px solid;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--ink);
+  gap: 1px;
+  counter-reset: pista;
 }
-.historial li {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.5rem;
+.casilla {
+  counter-increment: pista;
+  border-radius: 0;
+  border: none;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  gap: .25rem;
+  padding: clamp(.4rem, 1.6vw, 1rem);
+  font-size: clamp(.85rem, 2vw, 1.16rem);
+  line-height: 1.25;
+}
+.casilla small { color: var(--muted); font-size: max(.76rem, .85em); }
+.casilla::before {
+  content: counter(pista, decimal-leading-zero) / "";
+  width: 1.85rem;
+  display: grid;
+  place-items: center;
+  font-size: .82rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  aspect-ratio: 1;
+  margin-bottom: .25rem;
+  border-radius: 50%;
+  background: #ffdf83;
+}
+.casilla:nth-child(even)::before { background: #ffc0ad; }
+.casilla:nth-child(3n)::before { background: #c3dfff; }
+.marcada { background: var(--marked); color: var(--contrast); }
+.marcada small { color: var(--success); }
+.casilla.marcada::before {
+  content: "";
+  background: var(--success);
+  border-color: transparent;
+  clip-path: polygon(0 48%, 12% 36%, 38% 62%, 87% 11%, 100% 24%, 38% 88%);
+}
+
+/* El coro se apoya en el borde superior del formulario. */
+.acceso {
+  min-height: 100svh;
+  max-width: 26rem;
+  align-content: center;
+}
+.acceso .marca {
+  justify-content: center;
+  flex-direction: column;
+  margin-bottom: -1.15rem;
+  font-size: clamp(2.15rem, 10vw, 3.35rem);
+}
+.acceso .marca::before { content: none; }
+.acceso .marca::after {
+  content: "";
+  width: min(85%, 39svh);
+  aspect-ratio: 380/120;
+  background: url("/coro.svg") center bottom / contain no-repeat;
+}
+.acceso form {
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 2px solid;
+  gap: 1.1rem;
+  box-shadow: 0 10px 24px #6448120c;
+}
+.acceso h1 { font-size: 1.85rem; text-align: center; }
+.acceso button { justify-self: stretch; margin-top: .25rem; }
+.acceso p:last-child { align-self: start; text-align: center; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .acceso .marca::after {
+    transform-origin: bottom;
+    animation: coro .5s cubic-bezier(.16,1,.3,1);
+  }
+  @keyframes coro { from { transform: scaleY(.8); } }
+}
+@media (max-width: 34rem) {
+  header { justify-content: center; gap: 1rem; }
+  .tarjeta > button, header a { width: 100%; }
+  fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+  .chip { margin: 0; font-size: .87rem; padding: .35rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  button, header a { transition: none; }
 }
