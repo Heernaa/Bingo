@@ -91,6 +91,64 @@ sql/        Esquemas de MariaDB (initdb) y Supabase
 docs/       Arquitectura, API y pruebas
 ```
 
+## Historial de ramas
+
+Resumen hasta el 16/12/2026. Los tramos lineales de `main` están agrupados y cada punto lleva el hash de su último commit.
+
+```mermaid
+gitGraph LR:
+    commit id: "b173b76 inicio"
+    commit id: "959c841 base y registro"
+    branch fix/csrf-sesion
+    commit id: "0e08acf CSRF"
+    checkout main
+    commit id: "9b1980a arreglo front"
+    merge fix/csrf-sesion id: "9484fe5"
+    commit id: "feefcf9 login"
+    commit id: "261b44b exigir sesión"
+    commit id: "56d84df cerrar sesión"
+    commit id: "62c668e familias"
+    branch feat/filtro-familia-emociones
+    commit id: "0dbefb3 filtro"
+    branch fix/exigir-sesion
+    commit id: "9e57db2 cartón y bombo"
+    commit id: "ea373f3 sesión en API"
+    checkout main
+    merge feat/filtro-familia-emociones id: "7835d05"
+    merge fix/exigir-sesion id: "e9e9d31"
+    branch feat/endpoint-creacion-partida
+    commit id: "3c6ab3d crear partida"
+    checkout main
+    merge feat/endpoint-creacion-partida id: "e849c8a"
+    branch feat/juego-partida
+    commit id: "238a9a6 juego"
+    checkout main
+    merge feat/juego-partida id: "1d057bf"
+    branch design/design-taste-frontend
+    commit id: "a1fa110 vinilo" tag: "Taste"
+    checkout main
+    branch design/impeccable-cassette
+    commit id: "4d1e165 casete" tag: "ImpeccableCasette"
+    checkout main
+    branch design/impeccable
+    commit id: "4df3930 cartel" tag: "Impeccable"
+    checkout main
+    branch docs/readme-entrega
+    commit id: "60c5e91 partidas en BD"
+    commit id: "ae09ee9 marcar casilla"
+    commit id: "20249f0 versión"
+    commit id: "e61a2ce historial"
+    commit id: "c88859c disponibilidad"
+    commit id: "2828333 pruebas"
+    commit id: "b4e3612 docs"
+    checkout main
+    merge docs/readme-entrega id: "7bd4455"
+    merge design/impeccable id: "f7dbcbd"
+    commit id: "8f63c1d diseño final"
+```
+
+`design/design-taste-frontend` y `design/impeccable-cassette` son propuestas de diseño que no se fusionaron. Las ramas `feat/` que no tienen línea propia se integraron sin commit de merge, así que sus commits aparecen dentro de la línea que los recibió.
+
 ## Qué no está en el repositorio
 
 - `.env` y cualquier contraseña o clave.
